@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Transparent DCF AI</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="column column-list">
+        <section class="sidebar-card">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Topics</p>
+              <h2>Chats</h2>
+            </div>
+          </div>
+          <div class="sidebar-actions">
+            <button id="new-chat-button" type="button">New Chat</button>
+            <button id="reset-workspace-button" type="button" class="ghost-button">Clear All</button>
+          </div>
+          <p class="helper">Pick the broad topic you want to reopen.</p>
+          <div id="chat-list" class="chat-list"></div>
+        </section>
+      </aside>
+
+      <section class="column column-chat">
+        <section class="chat-card-shell">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Conversation</p>
+              <h2 id="chat-thread-title">Start a valuation chat</h2>
+            </div>
+          </div>
+          <div id="chat-timeline" class="chat-timeline"></div>
+          <form id="chat-form" class="chat-form">
+            <textarea id="chat-input" rows="4" placeholder="Ask for a new valuation or follow up on the current one..."></textarea>
+            <button type="submit">Send</button>
+          </form>
+        </section>
+      </section>
+
+      <section class="column column-dashboard">
+        <header class="dashboard-header">
+          <div>
+            <p class="eyebrow">Transparent DCF AI</p>
+            <h1>Valuation Dashboard</h1>
+            <p id="status" class="status" aria-live="polite"></p>
+          </div>
+          <div class="dashboard-actions">
+            <button id="export-excel-button" type="button" class="ghost-button" hidden>Export Excel</button>
+            <div id="preview-banner" class="preview-banner" hidden></div>
+          </div>
+        </header>
+
+        <section id="empty-state" class="panel empty-state">
+          <h2>No model selected</h2>
+          <p>Start a chat or select one from the left. The latest model or previewed checkpoint will appear here.</p>
+        </section>
+
+        <section id="dashboard-tabs" class="dashboard-tabs" hidden>
+          <div class="tab-list" role="tablist" aria-label="DCF model tabs">
+            <button class="tab-button tab-button-active" type="button" data-tab="summary" role="tab">Final Values</button>
+            <button class="tab-button" type="button" data-tab="assumptions" role="tab">Assumptions</button>
+            <button class="tab-button" type="button" data-tab="dcf" role="tab">DCF Table</button>
+            <button class="tab-button" type="button" data-tab="sensitivity" role="tab">Sensitivity</button>
+            <button class="tab-button" type="button" data-tab="raw" role="tab">Raw Data</button>
+          </div>
+
+          <section class="tab-panel tab-panel-active" id="tab-summary" data-tab-panel="summary" role="tabpanel">
+            <section class="summary-grid" id="summary" hidden></section>
+            <section class="detail-grid" id="detail-section" hidden>
+              <article class="panel explanation-panel">
+                <h2>Explanation</h2>
+                <p id="explanation"></p>
+                <h3>Data consistency</h3>
+                <ul id="quality-issues"></ul>
+                <h3>Audit findings</h3>
+                <ul id="audit-findings"></ul>
+              </article>
+            </section>
+          </section>
+
+          <section class="tab-panel" id="tab-assumptions" data-tab-panel="assumptions" role="tabpanel">
+            <section class="band" id="revenue-build-section" hidden>
+              <div class="section-heading">
+                <div>
+                  <h2>Revenue Growth Path</h2>
+                  <p>Web-scraped analyst forecasts, self-computed growth, and the final DCF growth path.</p>
+                </div>
+              </div>
+              <div id="revenue-build" class="revenue-build"></div>
+            </section>
+
+            <section class="band assumption-policy" id="assumption-policy-section" hidden>
+              <div class="section-heading">
+                <div>
+                  <h2>Other Assumptions</h2>
+                  <p>Scenario, WACC, terminal growth, and policy adjustments used after revenue growth is set.</p>
+                </div>
+              </div>
+              <div id="assumption-policy" class="policy-grid"></div>
+            </section>
+
+            <section class="band" id="assumptions-section" hidden>
+              <div class="section-heading">
+                <div>
+                  <h2>Assumptions</h2>
+                  <p>Edit key values directly in the table to see how the model changes.</p>
+                </div>
+                <div id="sheet-actions" class="sheet-actions" hidden>
+                  <button id="apply-sheet-edits" type="button">Apply Changes</button>
+                  <button id="reset-sheet-edits" type="button" class="ghost-button">Reset</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Assumption</th>
+                      <th>Value</th>
+                      <th>Confidence</th>
+                      <th>Source</th>
+                      <th>Method</th>
+                      <th>Reasoning</th>
+                    </tr>
+                  </thead>
+                  <tbody id="assumptions-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <section class="tab-panel" id="tab-dcf" data-tab-panel="dcf" role="tabpanel">
+            <section class="band" id="dcf-section" hidden>
+              <div class="section-heading">
+                <div>
+                  <h2>DCF Table</h2>
+                  <p>Red values indicate data-timing or source consistency concerns.</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Year</th>
+                      <th>Revenue</th>
+                      <th>Growth</th>
+                      <th>EBIT</th>
+                      <th>NOPAT</th>
+                      <th>FCF</th>
+                      <th>PV FCF</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dcf-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <section class="tab-panel" id="tab-sensitivity" data-tab-panel="sensitivity" role="tabpanel">
+            <section class="detail-grid" id="sensitivity-section" hidden>
+              <article class="panel">
+                <h2>Sensitivity</h2>
+                <div id="sensitivity" class="sensitivity-grid"></div>
+              </article>
+            </section>
+          </section>
+
+          <section class="tab-panel" id="tab-raw" data-tab-panel="raw" role="tabpanel">
+            <section class="band" id="raw-data-section" hidden>
+              <div class="section-heading">
+                <div>
+                  <h2>Raw Data Fetched</h2>
+                  <p>Source numbers used by the model before projections and DCF calculations.</p>
+                </div>
+              </div>
+              <div id="raw-data" class="raw-data-grid"></div>
+            </section>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <aside id="trace-panel" class="trace-panel" hidden>
+      <div class="trace-card">
+        <div class="trace-header">
+          <div>
+            <p class="eyebrow">Assumption Trace</p>
+            <h2 id="trace-title"></h2>
+          </div>
+          <button id="close-trace" class="ghost-button" type="button">Close</button>
+        </div>
+        <div class="trace-body">
+          <p id="trace-display" class="trace-display"></p>
+          <dl class="trace-list">
+            <dt>Method</dt>
+            <dd id="trace-method"></dd>
+            <dt>Reasoning</dt>
+            <dd id="trace-reasoning"></dd>
+            <dt>Confidence</dt>
+            <dd id="trace-confidence"></dd>
+            <dt>Source</dt>
+            <dd id="trace-source"></dd>
+          </dl>
+          <div>
+            <h3>Inputs</h3>
+            <ul id="trace-inputs" class="trace-inputs"></ul>
+          </div>
+          <div>
+            <h3>Warnings</h3>
+            <ul id="trace-issues" class="trace-inputs"></ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <script src="/app.js"></script>
+  </body>
+</html>

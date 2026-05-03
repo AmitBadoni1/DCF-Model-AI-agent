@@ -1,0 +1,10 @@
+.env
+__pycache__/
+**/__pycache__/
+.vercel/
+.tmp/
+.tmp_*.log
+data_cache/
+vtf_env/
+.venv/
+*.pyc

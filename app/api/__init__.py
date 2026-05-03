@@ -1,0 +1,2 @@
+"""Optional FastAPI interface."""
+

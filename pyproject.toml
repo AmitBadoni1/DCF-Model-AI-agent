@@ -1,0 +1,16 @@
+[project]
+name = "transparent-dcf-ai"
+version = "0.1.0"
+description = "Transparent AI-assisted DCF valuation MVP"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.117.1",
+    "uvicorn>=0.30",
+    "yfinance>=0.2.54",
+    "pandas>=2.2",
+]
+
+[project.optional-dependencies]
+api = ["fastapi", "uvicorn"]
+data = ["yfinance", "pandas"]
+test = []
