@@ -17,10 +17,5 @@
       "source": "/(.*)",
       "destination": "/api/index.py"
     }
-  ],
-  "functions": {
-    "api/index.py": {
-      "excludeFiles": "{tests/**,docs/**,data_cache/**,vtf_env/**,.tmp/**,__pycache__/**,**/__pycache__/**}"
-    }
-  }
+  ]
 }
